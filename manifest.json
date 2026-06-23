@@ -1,0 +1,29 @@
+{
+  "name": "SAPT Analytics",
+  "short_name": "SAPT",
+  "description": "Semi-Automatic Precision Titrator Data Analysis Application",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1a0a2e",
+  "background_color": "#0d0d1a",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "categories": ["education", "utilities"],
+  "icons": [
+    {
+      "src": "sapt-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "sapt-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false
+}

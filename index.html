@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAPT Analytics — Semi-Automatic Precision Titrator</title>
+
+  <!-- PWA manifest and theme -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a0a2e">
+  <meta name="application-name" content="SAPT Analytics">
+  <meta name="description" content="Semi-Automatic Precision Titrator Data Analysis Application">
+
+  <!-- iOS / iPadOS home screen support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SAPT">
+  <link rel="apple-touch-icon" href="sapt-logo.png">
+
+  <link rel="stylesheet" href="fonts/inter.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header" id="mobileHeader">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="mobile-logo">
+      <img src="sapt-logo.png" class="mobile-logo-img" alt="SAPT">
+      SAPT Analytics
+    </div>
+    <button class="icon-btn" id="themeToggleMobile" aria-label="Toggle theme" title="Toggle theme">
+      <span id="themeIconMobile">&#9790;</span>
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay (mobile backdrop) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <img src="sapt-logo.png" class="brand-logo-img" alt="SAPT">
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">SAPT Analytics</div>
+        <div class="brand-sub">Precision Titrator</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" role="navigation">
+      <a class="nav-item active" data-section="dashboard" href="#" aria-label="Dashboard">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a class="nav-item" data-section="live-titration" href="#" aria-label="Live Titration">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6l1 5H8L9 2z"/><path d="M8 7h8l3 13H5L8 7z"/></svg>
+        </span>
+        <span class="nav-label">Live Titration</span>
+      </a>
+      <a class="nav-item" data-section="data-analysis" href="#" aria-label="Data Analysis">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </span>
+        <span class="nav-label">Data Analysis</span>
+      </a>
+      <a class="nav-item" data-section="calibration" href="#" aria-label="Calibration">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M2 12h4M18 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        </span>
+        <span class="nav-label">Calibration</span>
+      </a>
+      <a class="nav-item" data-section="device-setup" href="#" aria-label="Device Setup">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 6V4M10 6V4M14 6V4M18 6V4"/></svg>
+        </span>
+        <span class="nav-label">Device Setup</span>
+      </a>
+      <a class="nav-item" data-section="testing-iterations" href="#" aria-label="Testing and Iterations">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12L6 6M12 12l6-6"/><circle cx="12" cy="5" r="3"/></svg>
+        </span>
+        <span class="nav-label">Testing &amp; Iterations</span>
+      </a>
+      <a class="nav-item" data-section="project-overview" href="#" aria-label="Project Overview">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span>
+        <span class="nav-label">Project Overview</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle-btn" id="themeToggle" aria-label="Toggle theme">
+        <span id="themeIcon">&#9790;</span>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+      <div class="sidebar-version">TSA Nationals &middot; Engineering Design</div>
+      <div class="network-status" id="networkStatus" aria-live="polite">
+        <span class="network-dot" id="networkDot"></span>
+        <span id="networkLabel">Application Ready</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ====================================================== -->
+    <!-- SECTION 1: DASHBOARD                                   -->
+    <!-- ====================================================== -->
+    <section class="section active" id="section-dashboard">
+      <div class="section-header">
+        <div class="section-title-area">
+          <h1 class="section-title">SAPT Analytics</h1>
+          <p class="section-subtitle">Semi-Automatic Precision Titrator &mdash; Dashboard</p>
+        </div>
+        <div class="dash-header-actions">
+          <div class="connection-status-badge badge-offline" id="connectionStatusBadge">
+            <span class="cs-dot"></span>
+            <span id="connectionStatusText">SAPT Offline</span>
+          </div>
+          <div class="status-badge pulse-badge" id="simActiveBadge" style="display:none">
+            <span class="pulse-dot"></span>
+            Demonstration Running
+          </div>
+          <button class="btn btn-success btn-bluetooth" id="btnBluetooth">
+            <svg class="btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+            <span id="btnBluetoothText">Connect to SAPT</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Metric cards row -->
+      <div class="cards-grid cards-4">
+        <div class="card metric-card">
+          <div class="metric-label">Current pH</div>
+          <div class="metric-value" id="dashPH">7.02</div>
+          <div class="metric-sub">Stable &middot; &plusmn;0.01</div>
+          <div class="metric-bar-track"><div class="metric-bar-fill" id="dashPHBar" style="width:50.1%"></div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-label">Volume Added</div>
+          <div class="metric-value" id="dashVolume">50.0 <span class="unit">mL</span></div>
+          <div class="metric-sub" id="dashVolumeProgress">100% of target</div>
+          <div class="metric-bar-track"><div class="metric-bar-fill teal" id="dashVolumeBar" style="width:100%"></div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-label">Equiv. Point</div>
+          <div class="metric-value" id="dashEquiv">50.0 <span class="unit">mL</span></div>
+          <div class="metric-sub">pH 7.00 &middot; 0% error</div>
+          <div class="metric-bar-track"><div class="metric-bar-fill green" style="width:100%"></div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-label">Pump Status</div>
+          <div class="metric-value green-text" id="dashPumpStatus">STOPPED</div>
+          <div class="metric-sub" id="dashPumpMode">Titration Complete</div>
+          <div class="metric-bar-track"><div class="metric-bar-fill green" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <!-- Controls row -->
+      <div class="dash-controls-row">
+        <div class="titration-type-badge">
+          <span class="type-dot"></span>
+          Strong Acid + Strong Base &middot; Demo Trial Iter-7
+        </div>
+        <div class="btn-group-inline">
+          <button class="btn btn-primary" id="btnStartNew">&#9655; Run Titration Demonstration</button>
+          <button class="btn btn-secondary" id="btnLoadSample">&#8635; Load Sample Trial</button>
+        </div>
+      </div>
+
+      <!-- Main dashboard grid: mini chart + device schematic -->
+      <div class="dash-main-grid">
+        <div class="card dash-chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Live pH Trend</h3>
+              <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px">Preset acid-base titration simulation</div>
+            </div>
+            <span class="card-badge">Demonstration Dataset</span>
+          </div>
+          <div class="chart-wrap chart-dashboard-responsive" id="dashChartWrap">
+            <canvas id="dashChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card dash-device-card">
+          <div class="card-header">
+            <h3>SAPT Device</h3>
+            <span class="card-badge">Schematic</span>
+          </div>
+          <div class="device-schematic">
+            <svg viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg" class="sapt-svg" aria-label="SAPT device schematic">
+              <!-- Arduino board -->
+              <rect x="88" y="8" width="124" height="72" rx="5" fill="#0e1f3d" stroke="#06b6d4" stroke-width="1.5"/>
+              <text x="150" y="28" text-anchor="middle" fill="#06b6d4" font-size="8" font-family="Inter,sans-serif" font-weight="700">ARDUINO UNO</text>
+              <text x="150" y="44" text-anchor="middle" fill="#94a3b8" font-size="6.5" font-family="monospace">A0 &middot; D2 &middot; D3 &middot; D5 &middot; D6 &middot; D7</text>
+              <text x="150" y="58" text-anchor="middle" fill="#94a3b8" font-size="6" font-family="monospace">5V &middot; 3.3V &middot; GND</text>
+              <!-- USB connector -->
+              <rect x="196" y="35" width="18" height="11" rx="2" fill="#3b82f6" opacity="0.8"/>
+              <text x="205" y="44" text-anchor="middle" fill="white" font-size="5.5" font-family="Inter,sans-serif">USB</text>
+              <!-- Pin dots on sides -->
+              <rect x="84" y="30" width="4" height="4" rx="1" fill="#06b6d4" opacity="0.6"/>
+              <rect x="84" y="40" width="4" height="4" rx="1" fill="#06b6d4" opacity="0.6"/>
+              <rect x="84" y="50" width="4" height="4" rx="1" fill="#06b6d4" opacity="0.6"/>
+              <rect x="84" y="60" width="4" height="4" rx="1" fill="#06b6d4" opacity="0.6"/>
+
+              <!-- pH Sensor box -->
+              <rect x="10" y="98" width="68" height="44" rx="4" fill="#0d2610" stroke="#10b981" stroke-width="1.5"/>
+              <text x="44" y="116" text-anchor="middle" fill="#10b981" font-size="7.5" font-family="Inter,sans-serif" font-weight="700">pH SENSOR</text>
+              <text x="44" y="130" text-anchor="middle" fill="#94a3b8" font-size="6" font-family="monospace">Analog &rarr; A0</text>
+              <!-- Probe tip -->
+              <line x1="44" y1="142" x2="44" y2="168" stroke="#10b981" stroke-width="2.5"/>
+              <ellipse cx="44" cy="172" rx="5" ry="7" fill="#10b981" opacity="0.5"/>
+
+              <!-- L298N Motor Driver -->
+              <rect x="216" y="98" width="74" height="44" rx="4" fill="#2a1500" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="253" y="115" text-anchor="middle" fill="#f59e0b" font-size="7.5" font-family="Inter,sans-serif" font-weight="700">L298N</text>
+              <text x="253" y="129" text-anchor="middle" fill="#94a3b8" font-size="6" font-family="monospace">D5 &middot; D6 &rarr; pump</text>
+              <text x="253" y="139" text-anchor="middle" fill="#94a3b8" font-size="6" font-family="monospace">12V in &middot; GND</text>
+
+              <!-- Rotary Encoder -->
+              <rect x="100" y="100" width="60" height="40" rx="4" fill="#0d1a30" stroke="#3b82f6" stroke-width="1.5"/>
+              <text x="130" y="116" text-anchor="middle" fill="#3b82f6" font-size="7" font-family="Inter,sans-serif" font-weight="700">ENCODER</text>
+              <text x="130" y="130" text-anchor="middle" fill="#94a3b8" font-size="5.5" font-family="monospace">D2 &middot; D3 &middot; D7</text>
+
+              <!-- Pump -->
+              <ellipse cx="150" cy="175" rx="32" ry="23" fill="#0d1a30" stroke="#3b82f6" stroke-width="1.5"/>
+              <text x="150" y="172" text-anchor="middle" fill="#3b82f6" font-size="7.5" font-family="Inter,sans-serif" font-weight="700">PUMP</text>
+              <text x="150" y="184" text-anchor="middle" fill="#94a3b8" font-size="6" font-family="monospace">Peristaltic</text>
+
+              <!-- 12V Battery -->
+              <rect x="10" y="190" width="62" height="32" rx="4" fill="#2a0000" stroke="#ef4444" stroke-width="1.5"/>
+              <text x="41" y="207" text-anchor="middle" fill="#ef4444" font-size="7.5" font-family="Inter,sans-serif" font-weight="700">12V BATT</text>
+              <rect x="68" y="196" width="5" height="8" rx="1" fill="#ef4444"/>
+              <rect x="5" y="196" width="5" height="8" rx="1" fill="#94a3b8"/>
+
+              <!-- Tubing lines (dashed) -->
+              <path d="M78 172 Q110 172 118 175" stroke="#06b6d4" stroke-width="2" fill="none" stroke-dasharray="3,2" opacity="0.7"/>
+              <path d="M182 175 Q200 175 205 135" stroke="#06b6d4" stroke-width="2" fill="none" stroke-dasharray="3,2" opacity="0.7"/>
+
+              <!-- Connection wires -->
+              <!-- pH → A0 -->
+              <line x1="78" y1="118" x2="88" y2="58" stroke="#10b981" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.8"/>
+              <!-- Encoder → Arduino -->
+              <line x1="130" y1="100" x2="138" y2="80" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.8"/>
+              <!-- L298N → Arduino D5/D6 -->
+              <line x1="216" y1="115" x2="212" y2="70" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.8"/>
+              <!-- Battery → L298N -->
+              <line x1="72" y1="200" x2="216" y2="130" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.6"/>
+              <!-- L298N → pump -->
+              <line x1="253" y1="142" x2="200" y2="168" stroke="#f59e0b" stroke-width="1.5" opacity="0.7"/>
+
+              <!-- Label -->
+              <text x="150" y="242" text-anchor="middle" fill="#64748b" font-size="6.5" font-family="Inter,sans-serif">SAPT &mdash; TSA Engineering Design</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Runs Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Trials</h3>
+          <span class="card-badge">4 runs</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="recentRunsTable">
+            <thead>
+              <tr>
+                <th>Trial</th>
+                <th>Acid / Base</th>
+                <th>Equiv. Volume</th>
+                <th>Final pH</th>
+                <th>% Error</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentRunsTbody">
+              <!-- Seeded by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 2: LIVE TITRATION                              -->
+    <!-- ====================================================== -->
+    <section class="section" id="section-live-titration">
+      <div class="section-header">
+        <div class="section-title-area">
+          <h1 class="section-title">Live Titration</h1>
+          <p class="section-subtitle">Interactive simulation &mdash; no hardware required</p>
+        </div>
+        <div class="status-badge" id="liveTitrationBadge">Ready</div>
+      </div>
+
+      <div class="live-grid">
+        <!-- Controls panel -->
+        <div class="card live-controls-panel">
+          <div class="card-header"><h3>Titration Setup</h3></div>
+          <div class="controls-form">
+            <div class="form-group">
+              <label class="form-label">Titration Mode</label>
+              <select id="titrationMode" class="form-control">
+                <option value="sa-sb">Strong Acid + Strong Base</option>
+                <option value="wa-sb">Weak Acid + Strong Base</option>
+                <option value="sa-wb">Strong Acid + Weak Base</option>
+                <option value="ww">Weak Acid + Weak Base</option>
+              </select>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Analyte</label>
+                <select id="analyteType" class="form-control">
+                  <option value="HCl">HCl (Strong Acid)</option>
+                  <option value="AcOH">CH&#8323;COOH (Weak Acid)</option>
+                  <option value="NaOH">NaOH (Strong Base)</option>
+                  <option value="NH3">NH&#8323; (Weak Base)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Titrant</label>
+                <select id="titrantType" class="form-control">
+                  <option value="NaOH">NaOH (Strong Base)</option>
+                  <option value="HCl">HCl (Strong Acid)</option>
+                  <option value="AcOH">CH&#8323;COOH (Weak Acid)</option>
+                  <option value="NH3">NH&#8323; (Weak Base)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Analyte Conc. (mol/L)</label>
+                <input type="number" id="analyteConc" class="form-control" value="0.1" min="0.001" max="10" step="0.01">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Titrant Conc. (mol/L)</label>
+                <input type="number" id="titrantConc" class="form-control" value="0.1" min="0.001" max="10" step="0.01">
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Analyte Volume (mL)</label>
+                <input type="number" id="analyteVolume" class="form-control" value="50" min="1" max="500" step="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Target Equiv. pH</label>
+                <input type="number" id="targetPH" class="form-control" value="7.0" min="0" max="14" step="0.1">
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Flow Rate (mL/min)</label>
+                <input type="number" id="flowRate" class="form-control" value="5" min="0.1" max="50" step="0.1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sampling Interval (s)</label>
+                <input type="number" id="samplingInterval" class="form-control" value="2" min="0.5" max="30" step="0.5">
+              </div>
+            </div>
+
+            <div class="btn-group-vertical">
+              <div class="btn-row-3">
+                <button class="btn btn-success" id="btnStart">&#9654; Start</button>
+                <button class="btn btn-warning" id="btnPause" disabled>&#9646;&#9646; Pause</button>
+                <button class="btn btn-primary" id="btnResume" disabled>&#9654; Resume</button>
+              </div>
+              <div class="btn-row-3">
+                <button class="btn btn-danger" id="btnStop" disabled>&#9632; Stop</button>
+                <button class="btn btn-secondary" id="btnReverse" disabled>&#8644; Reverse</button>
+                <button class="btn btn-secondary" id="btnReset">&#8635; Reset</button>
+              </div>
+              <button class="btn btn-outline btn-full" id="btnExportLive">&#8659; Export Data</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: chart + status cards + arduino panel -->
+        <div class="live-right-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>pH vs. Volume &mdash; Live</h3>
+              <span class="card-badge" id="liveChartBadge">Idle</span>
+            </div>
+            <div class="chart-wrap chart-md">
+              <canvas id="liveChart"></canvas>
+            </div>
+          </div>
+
+          <div class="cards-grid cards-3">
+            <div class="card metric-card">
+              <div class="metric-label">Current pH</div>
+              <div class="metric-value" id="livePH">&mdash;</div>
+              <div class="metric-sub" id="livePHSub">Awaiting start</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">Volume Added</div>
+              <div class="metric-value" id="liveVolume">0.0 <span class="unit">mL</span></div>
+              <div class="metric-sub" id="liveVolumePercent">0% of equiv.</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-label">Pump State</div>
+              <div class="metric-value" id="livePumpState">IDLE</div>
+              <div class="metric-sub" id="livePumpSub">No flow</div>
+            </div>
+          </div>
+
+          <!-- Device info panel -->
+          <div class="card arduino-panel">
+            <div class="card-header">
+              <h3>Demonstration Mode</h3>
+              <span class="card-badge badge-amber">Simulation Only</span>
+            </div>
+            <div class="arduino-info">
+              <div class="arduino-status-row">
+                <span class="status-dot dot-amber"></span>
+                <strong>Running Demonstration Dataset</strong>
+              </div>
+              <p class="text-secondary mt-sm">All pH values displayed here are computed entirely client-side using rigorous acid-base titration chemistry with &plusmn;0.05 pH sensor noise. This is a <strong>demonstration build</strong> &mdash; no hardware, network, or external APIs are involved.</p>
+              <p class="text-secondary mt-sm">The SAPT device architecture includes an Arduino Uno (control), L298N motor driver (pump), analog pH sensor (A0), rotary encoder (D2/D3/D7), and ESP32 (Bluetooth). In a production build, sensor readings would flow wirelessly from the ESP32 to this interface in real time.</p>
+              <div class="code-block">
+                <pre>// Demonstration mode — data is client-side only
+// No navigator.bluetooth or Web Serial calls are made.
+// All titration chemistry is computed in simulationStep().</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 3: DATA ANALYSIS                               -->
+    <!-- ====================================================== -->
+    <section class="section" id="section-data-analysis">
+      <div class="section-header">
+        <div class="section-title-area">
+          <h1 class="section-title">Data Analysis</h1>
+          <p class="section-subtitle">Titration curve, equivalence point detection, regression, and calculators</p>
+        </div>
+        <div class="btn-group-inline">
+          <button class="btn btn-secondary btn-sm" id="btnLoadExample">Load Example</button>
+          <button class="btn btn-primary btn-sm" id="btnExportCSV">&#8659; CSV</button>
+          <button class="btn btn-danger btn-sm" id="btnClearData">Clear</button>
+        </div>
+      </div>
+
+      <!-- Chart toggles -->
+      <div class="chart-controls-bar">
+        <label class="toggle-label"><input type="checkbox" id="toggleRawPoints" checked> Raw data points</label>
+        <label class="toggle-label"><input type="checkbox" id="toggleBufferRegion" checked> Buffer region</label>
+        <label class="toggle-label"><input type="checkbox" id="toggleDerivative" checked> Derivative overlay</label>
+      </div>
+
+      <!-- Main charts -->
+      <div class="analysis-charts-grid">
+        <div class="card">
+          <div class="card-header"><h3>Titration Curve &mdash; pH vs. Volume</h3></div>
+          <div class="chart-wrap chart-lg">
+            <canvas id="analysisChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>First Derivative &mdash; &Delta;pH / &Delta;V</h3></div>
+          <div class="chart-wrap chart-md">
+            <canvas id="derivativeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result cards -->
+      <div class="cards-grid cards-4">
+        <div class="card result-card">
+          <div class="result-label">Equivalence Point</div>
+          <div class="result-value" id="resultEquivVol">50.0 mL</div>
+          <div class="result-sub" id="resultEquivPH">pH 7.00</div>
+        </div>
+        <div class="card result-card">
+          <div class="result-label">Half-Equiv. Point</div>
+          <div class="result-value" id="resultHalfEquiv">25.0 mL</div>
+          <div class="result-sub" id="resultHalfEquivPH">pH 4.75</div>
+        </div>
+        <div class="card result-card">
+          <div class="result-label">Est. pKa / pKb</div>
+          <div class="result-value" id="resultPKa">&mdash;</div>
+          <div class="result-sub" id="resultPKaSub">Run a titration first</div>
+        </div>
+        <div class="card result-card">
+          <div class="result-label">Buffer Region</div>
+          <div class="result-value" id="resultBufferRange">&mdash;</div>
+          <div class="result-sub">&plusmn;1 pH unit of pKa</div>
+        </div>
+        <div class="card result-card">
+          <div class="result-label">Moles Titrant</div>
+          <div class="result-value" id="resultMolesTitrant">0.005 mol</div>
+          <div class="result-sub" id="resultMolesTitrantSub">at equiv. point</div>
+        </div>
+        <div class="card result-card">
+          <div class="result-label">Moles Analyte</div>
+          <div class="result-value" id="resultMolesAnalyte">0.005 mol</div>
+          <div class="result-sub">1:1 stoichiometry</div>
+        </div>
+        <div class="card result-card">
+          <div class="result-label">Est. Analyte Molarity</div>
+          <div class="result-value" id="resultMolarity">0.100 M</div>
+          <div class="result-sub" id="resultMolaritySub">From equiv. data</div>
+        </div>
+        <div class="card result-card">
+          <div class="result-label">Total Titrant Added</div>
+          <div class="result-value" id="resultTotalVol">50.0 mL</div>
+          <div class="result-sub">Final volume</div>
+        </div>
+      </div>
+
+      <!-- Interactive tool cards -->
+      <div class="analysis-tools-grid">
+        <div class="card">
+          <div class="card-header"><h3>pH at Volume</h3></div>
+          <div class="tool-body">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Volume (mL)</label>
+                <input type="number" id="phAtVolInput" class="form-control" placeholder="e.g. 25" min="0" step="0.1">
+              </div>
+              <div class="form-group form-group-end">
+                <button class="btn btn-primary btn-full" id="btnCalcPHAtVol">Calculate</button>
+              </div>
+            </div>
+            <div class="result-display" id="phAtVolResult">Enter a volume and press Calculate.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Molar Mass Calculator</h3></div>
+          <div class="tool-body">
+            <div class="form-group">
+              <label class="form-label">Analyte Mass (g)</label>
+              <input type="number" id="analyteGrams" class="form-control" placeholder="e.g. 0.3046" step="0.0001">
+            </div>
+            <button class="btn btn-primary btn-full" id="btnCalcMolarMass">Calculate Molar Mass</button>
+            <div class="result-display" id="molarMassResult">Enter mass to calculate.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Percent Error</h3></div>
+          <div class="tool-body">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Experimental</label>
+                <input type="number" id="expValue" class="form-control" placeholder="e.g. 50.3" step="0.01">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Theoretical</label>
+                <input type="number" id="theValue" class="form-control" placeholder="e.g. 50.0" step="0.01">
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" id="btnCalcError">Calculate</button>
+            <div class="result-display" id="errorResult">
+              <span class="formula-text">% Error = |exp &minus; theo| / |theo| &times; 100%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regression panel -->
+      <div class="card">
+        <div class="card-header"><h3>Linear Regression Analysis</h3></div>
+        <div class="regression-body">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Start Volume (mL)</label>
+              <input type="number" id="regStart" class="form-control" value="40" step="0.1">
+            </div>
+            <div class="form-group">
+              <label class="form-label">End Volume (mL)</label>
+              <input type="number" id="regEnd" class="form-control" value="60" step="0.1">
+            </div>
+            <div class="form-group form-group-end">
+              <button class="btn btn-primary" id="btnRunRegression">Run Regression</button>
+            </div>
+          </div>
+          <div class="result-display" id="regressionResults">Select a volume range around the equivalence point, then run regression to characterize the steepest segment of the curve.</div>
+        </div>
+      </div>
+
+      <!-- Data table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Raw Data Table</h3>
+          <span class="card-badge" id="dataTableCount">0 points</span>
+        </div>
+        <div class="table-wrap table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Volume (mL)</th>
+                <th>pH</th>
+                <th>Pump Direction</th>
+                <th>Pump State</th>
+              </tr>
+            </thead>
+            <tbody id="analysisDataTbody">
+              <tr><td colspan="5" class="empty-row">No data &mdash; start a titration or load an example dataset.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 4: CALIBRATION                                 -->
+    <!-- ====================================================== -->
+    <section class="section" id="section-calibration">
+      <div class="section-header">
+        <div class="section-title-area">
+          <h1 class="section-title">Calibration</h1>
+          <p class="section-subtitle">pH sensor calibration using pH 4.00, 7.00, and 10.00 buffer solutions</p>
+        </div>
+      </div>
+
+      <div class="calibration-grid">
+        <div class="cal-left">
+          <div class="card">
+            <div class="card-header"><h3>Buffer Calibration Points</h3></div>
+            <p class="text-secondary px-card">Rinse the pH probe with DI water between each buffer. Allow the reading to stabilize (&plusmn;0.01 pH for 5 seconds) before recording. Enter the raw sensor voltage below.</p>
+            <div class="buffer-inputs">
+              <div class="buffer-row">
+                <div class="buffer-label-row">
+                  <span class="buffer-dot dot-red"></span>
+                  <strong>pH 4.00 Buffer</strong>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Sensor Voltage (V)</label>
+                    <input type="number" id="calVoltage4" class="form-control" value="0.198" step="0.001">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Measured pH</label>
+                    <input type="number" id="calPH4" class="form-control" value="4.02" step="0.01">
+                  </div>
+                </div>
+              </div>
+              <div class="buffer-row">
+                <div class="buffer-label-row">
+                  <span class="buffer-dot dot-green"></span>
+                  <strong>pH 7.00 Buffer</strong>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Sensor Voltage (V)</label>
+                    <input type="number" id="calVoltage7" class="form-control" value="0.003" step="0.001">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Measured pH</label>
+                    <input type="number" id="calPH7" class="form-control" value="7.01" step="0.01">
+                  </div>
+                </div>
+              </div>
+              <div class="buffer-row">
+                <div class="buffer-label-row">
+                  <span class="buffer-dot dot-blue"></span>
+                  <strong>pH 10.00 Buffer</strong>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label">Sensor Voltage (V)</label>
+                    <input type="number" id="calVoltage10" class="form-control" value="-0.195" step="0.001">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Measured pH</label>
+                    <input type="number" id="calPH10" class="form-control" value="9.98" step="0.01">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row-3 mt-md px-card pb-card">
+              <button class="btn btn-primary" id="btnCalculateCal">Calculate</button>
+              <button class="btn btn-secondary" id="btnSaveCal">Save Profile</button>
+              <button class="btn btn-outline" id="btnLoadCal">Load Last</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Calibration Results</h3></div>
+            <div class="cal-results-grid">
+              <div class="cal-result-item">
+                <span class="cal-result-label">Slope (pH/V)</span>
+                <span class="cal-result-value" id="calSlope">&mdash;</span>
+              </div>
+              <div class="cal-result-item">
+                <span class="cal-result-label">Offset (pH)</span>
+                <span class="cal-result-value" id="calOffset">&mdash;</span>
+              </div>
+              <div class="cal-result-item">
+                <span class="cal-result-label">R&sup2; (linearity)</span>
+                <span class="cal-result-value" id="calR2">&mdash;</span>
+              </div>
+              <div class="cal-result-item">
+                <span class="cal-result-label">Stability</span>
+                <span class="cal-result-value" id="calStability">&mdash;</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Calibration Checklist</h3></div>
+            <div class="checklist">
+              <label class="checklist-item"><input type="checkbox" id="check1"> Sensor rinsed with DI water</label>
+              <label class="checklist-item"><input type="checkbox" id="check2"> Sensor placed in pH 4.00 buffer solution</label>
+              <label class="checklist-item"><input type="checkbox" id="check3"> pH 4.00 reading stabilized (&plusmn;0.01 for 5 s)</label>
+              <label class="checklist-item"><input type="checkbox" id="check4"> Sensor rinsed, placed in pH 7.00 buffer</label>
+              <label class="checklist-item"><input type="checkbox" id="check5"> pH 7.00 reading stabilized</label>
+              <label class="checklist-item"><input type="checkbox" id="check6"> Sensor rinsed, placed in pH 10.00 buffer</label>
+              <label class="checklist-item"><input type="checkbox" id="check7"> pH 10.00 reading stabilized</label>
+              <label class="checklist-item"><input type="checkbox" id="check8"> Calibration values saved to device memory</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="cal-right">
+          <div class="card">
+            <div class="card-header"><h3>Ideal vs. Measured pH</h3></div>
+            <div class="chart-wrap chart-md">
+              <canvas id="calibrationChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>What is Calibration?</h3></div>
+            <div class="explainer-body">
+              <p class="text-secondary">pH sensors exhibit a linear relationship between measured voltage and pH. This relationship drifts over time due to temperature changes, electrolyte depletion, and electrode aging.</p>
+              <p class="text-secondary mt-sm">Calibration establishes the current <strong>slope</strong> (sensitivity, ideally ~59.2 mV/pH at 25&deg;C) and <strong>offset</strong> (zero-point at pH 7). By measuring two or three known buffer solutions, the SAPT compensates for sensor drift in real time.</p>
+              <p class="text-secondary mt-sm">An R&sup2; value above 0.999 indicates excellent linearity. Values below 0.99 suggest the sensor may need cleaning or replacement.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 5: DEVICE SETUP                                -->
+    <!-- ====================================================== -->
+    <section class="section" id="section-device-setup">
+      <div class="section-header">
+        <div class="section-title-area">
+          <h1 class="section-title">Device Setup</h1>
+          <p class="section-subtitle">Component reference, wiring guide, and connection details</p>
+        </div>
+      </div>
+
+      <div class="callout callout-danger">
+        <span class="callout-icon">&#9888;</span>
+        <div><strong>Safety Warning:</strong> Always verify wiring and voltage levels before connecting physical hardware. The pump requires 12V external power &mdash; never connect it directly to the Arduino 5V pin. Incorrect wiring can damage components or cause injury.</div>
+      </div>
+
+      <div class="cards-grid cards-2">
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>Arduino / Elegoo Uno</h3>
+            <span class="component-badge">Microcontroller</span>
+          </div>
+          <div class="component-purpose">Central control unit &mdash; runs titration logic, reads sensors, controls pump via motor driver.</div>
+          <div class="component-pins"><strong>Connections:</strong> USB to PC for programming &middot; Pins: 2, 3, 5, 6, 7, A0</div>
+          <div class="component-note">&#9889; Powered via USB or 7&ndash;12V barrel connector. Do not exceed 5V on digital I/O pins.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>pH Sensor (Analog)</h3>
+            <span class="component-badge">Sensor</span>
+          </div>
+          <div class="component-purpose">Measures solution pH via voltage output from glass electrode. Requires calibration before each session.</div>
+          <div class="component-pins"><strong>Pin:</strong> A0 (analog input) &middot; VCC: 5V &middot; GND: shared</div>
+          <div class="component-note">&#9889; Recalibrate before each session. Rinse with DI water between measurements.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>Peristaltic Pump</h3>
+            <span class="component-badge">Actuator</span>
+          </div>
+          <div class="component-purpose">Delivers precise, controlled volumes of titrant through flexible tubing. Supports forward and reverse direction.</div>
+          <div class="component-pins"><strong>Power:</strong> 12V external supply via L298N motor driver</div>
+          <div class="component-note">&#9889; Never connect pump directly to Arduino. External 12V required. Share ground with Arduino.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>L298N Motor Driver</h3>
+            <span class="component-badge">Driver</span>
+          </div>
+          <div class="component-purpose">H-bridge driver for the pump motor. Enables forward/reverse control and speed modulation via PWM.</div>
+          <div class="component-pins"><strong>Pins:</strong> IN1 &rarr; D5 &middot; IN2 &rarr; D6 &middot; 12V in from battery &middot; GND shared</div>
+          <div class="component-note">&#9889; Verify IN1/IN2 pin order before running. Swapped pins cause reverse-only operation.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>Rotary Encoder</h3>
+            <span class="component-badge">Input</span>
+          </div>
+          <div class="component-purpose">Allows user to adjust target volume, confirm settings, and navigate the device menu without a PC connection.</div>
+          <div class="component-pins"><strong>Pins:</strong> CLK &rarr; D2 &middot; DT &rarr; D3 &middot; SW &rarr; D7 &middot; VCC: 3.3&ndash;5V</div>
+          <div class="component-note">&#9889; Use interrupt pins 2 and 3 for CLK/DT to ensure no missed pulses at high rotation speed.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-amber"></span>
+            <h3>12V Battery / Power Supply</h3>
+            <span class="component-badge">Power</span>
+          </div>
+          <div class="component-purpose">External power for the peristaltic pump via L298N motor driver. Arduino is powered separately via USB.</div>
+          <div class="component-pins"><strong>Connection:</strong> 12V+ &rarr; L298N input &middot; GND &rarr; common ground</div>
+          <div class="component-note">&#9889; A 9&ndash;12V wall adapter works for bench use. 12V Li-ion for portable operation.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>Tubing (Silicone)</h3>
+            <span class="component-badge">Fluidics</span>
+          </div>
+          <div class="component-purpose">Carries titrant from reservoir through pump to analyte beaker. Food-grade silicone preferred for chemical compatibility.</div>
+          <div class="component-pins"><strong>Material:</strong> 2 mm ID silicone &middot; Length: 30&ndash;50 cm</div>
+          <div class="component-note">&#9889; Flush tubing with DI water between trials to prevent cross-contamination.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-blue"></span>
+            <h3>Magnetic Stirrer</h3>
+            <span class="component-badge">Optional</span>
+          </div>
+          <div class="component-purpose">Continuously stirs analyte for uniform pH distribution throughout the solution volume. Significantly improves accuracy.</div>
+          <div class="component-pins"><strong>Connection:</strong> Independent power source &middot; Stir bar placed in beaker</div>
+          <div class="component-note">&#128161; Optional but recommended. Manual swirling every few seconds is an acceptable substitute.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-blue"></span>
+            <h3>ESP32 Development Board</h3>
+            <span class="component-badge">Bluetooth</span>
+          </div>
+          <div class="component-purpose">Provides Bluetooth communication between the SAPT hardware and the application. The ESP32 handles BLE advertising so the Arduino can remain focused on titration control logic.</div>
+          <div class="component-pins"><strong>Protocol:</strong> Bluetooth Low Energy (BLE) &middot; 3.3V logic &middot; Shared GND with Arduino</div>
+          <div class="component-note">&#9889; Connect the ESP32 GND to the Arduino GND for a shared reference. Use 3.3V-compatible logic levels on all signal lines.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>DC-DC Buck Converter</h3>
+            <span class="component-badge">Power Regulation</span>
+          </div>
+          <div class="component-purpose">Regulates voltage for compatible electrical components. Steps the 12V battery supply down to the voltage required by downstream modules.</div>
+          <div class="component-pins"><strong>Input:</strong> 12V from battery &middot; <strong>Output:</strong> Adjustable via onboard potentiometer</div>
+          <div class="component-note">&#9889; Set and verify the output voltage before connecting sensitive modules. Incorrect voltage can permanently damage components.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>Rocker Switch</h3>
+            <span class="component-badge">User Controls</span>
+          </div>
+          <div class="component-purpose">Provides a durable physical power-control method. Interrupts the main power line to allow safe, convenient on/off control without unplugging the battery.</div>
+          <div class="component-pins"><strong>Placement:</strong> In series with 12V battery positive lead &middot; Rated for 12V DC load</div>
+          <div class="component-note">&#9889; Ensure the switch rating exceeds the maximum current draw of all connected components combined.</div>
+        </div>
+        <div class="card component-card">
+          <div class="component-header">
+            <span class="status-dot dot-green"></span>
+            <h3>Double-Sided PCB Board Kit</h3>
+            <span class="component-badge">Prototype Assembly</span>
+          </div>
+          <div class="component-purpose">Allows the prototype electronics to be mounted and organized more securely than a breadboard-only layout. Reduces loose-wire failures during operation.</div>
+          <div class="component-pins"><strong>Includes:</strong> Header connectors &middot; Solderable through-holes &middot; Multiple board sizes</div>
+          <div class="component-note">&#128161; Solder critical signal connections and power rails to the PCB to minimize intermittent contact issues during titration runs.</div>
+        </div>
+      </div>
+
+      <!-- Wiring diagram -->
+      <div class="card">
+        <div class="card-header"><h3>Wiring Reference Diagram</h3></div>
+        <div class="wiring-wrap">
+          <svg viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" aria-label="SAPT wiring diagram">
+            <defs>
+              <marker id="ag" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#10b981"/></marker>
+              <marker id="aa" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#f59e0b"/></marker>
+              <marker id="ab" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#3b82f6"/></marker>
+              <marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#ef4444"/></marker>
+            </defs>
+
+            <!-- Arduino central -->
+            <rect x="270" y="90" width="180" height="115" rx="6" fill="#0e1f3d" stroke="#06b6d4" stroke-width="2"/>
+            <text x="360" y="115" text-anchor="middle" fill="#06b6d4" font-size="12" font-weight="700" font-family="Inter,sans-serif">ARDUINO UNO</text>
+            <text x="360" y="133" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">Digital: D2 D3 D5 D6 D7</text>
+            <text x="360" y="148" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">Analog: A0</text>
+            <text x="360" y="163" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">5V &middot; 3.3V &middot; GND</text>
+            <text x="360" y="196" text-anchor="middle" fill="#64748b" font-size="7.5" font-family="monospace">USB &larr;&rarr; PC (programming)</text>
+
+            <!-- pH Sensor -->
+            <rect x="30" y="95" width="120" height="60" rx="5" fill="#0d2610" stroke="#10b981" stroke-width="1.5"/>
+            <text x="90" y="118" text-anchor="middle" fill="#10b981" font-size="10" font-weight="600" font-family="Inter,sans-serif">pH SENSOR</text>
+            <text x="90" y="133" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">OUT &rarr; A0</text>
+            <text x="90" y="147" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">VCC: 5V &middot; GND</text>
+            <line x1="150" y1="125" x2="270" y2="148" stroke="#10b981" stroke-width="2" marker-end="url(#ag)"/>
+            <text x="212" y="128" text-anchor="middle" fill="#10b981" font-size="8" font-family="monospace" transform="rotate(-15,212,128)">A0</text>
+
+            <!-- Motor Driver -->
+            <rect x="520" y="65" width="165" height="70" rx="5" fill="#2a1500" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="602" y="90" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="600" font-family="Inter,sans-serif">L298N DRIVER</text>
+            <text x="602" y="106" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">IN1 &larr; D5 &middot; IN2 &larr; D6</text>
+            <text x="602" y="122" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">12V in &middot; GND shared</text>
+            <line x1="450" y1="135" x2="520" y2="100" stroke="#f59e0b" stroke-width="2" marker-end="url(#aa)"/>
+            <text x="490" y="112" text-anchor="middle" fill="#f59e0b" font-size="8" font-family="monospace" transform="rotate(-20,490,112)">D5&middot;D6</text>
+
+            <!-- Pump -->
+            <rect x="520" y="175" width="165" height="60" rx="5" fill="#0d1a30" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="602" y="200" text-anchor="middle" fill="#3b82f6" font-size="10" font-weight="600" font-family="Inter,sans-serif">PERISTALTIC PUMP</text>
+            <text x="602" y="215" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">12V motor via L298N</text>
+            <text x="602" y="228" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">FWD / REV controlled</text>
+            <line x1="602" y1="135" x2="602" y2="175" stroke="#3b82f6" stroke-width="2" marker-end="url(#ab)"/>
+
+            <!-- Rotary Encoder -->
+            <rect x="30" y="185" width="120" height="70" rx="5" fill="#0d1a30" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="90" y="208" text-anchor="middle" fill="#3b82f6" font-size="10" font-weight="600" font-family="Inter,sans-serif">ROTARY ENC.</text>
+            <text x="90" y="223" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">CLK &rarr; D2 &middot; DT &rarr; D3</text>
+            <text x="90" y="238" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">SW &rarr; D7 &middot; 5V &middot; GND</text>
+            <line x1="150" y1="215" x2="270" y2="175" stroke="#3b82f6" stroke-width="2" marker-end="url(#ab)"/>
+            <text x="207" y="188" text-anchor="middle" fill="#3b82f6" font-size="8" font-family="monospace" transform="rotate(-18,207,188)">D2&middot;D3&middot;D7</text>
+
+            <!-- 12V Battery -->
+            <rect x="490" y="258" width="190" height="42" rx="5" fill="#2a0000" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="585" y="278" text-anchor="middle" fill="#ef4444" font-size="10" font-weight="600" font-family="Inter,sans-serif">12V BATTERY</text>
+            <text x="585" y="293" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">&rarr; L298N &middot; GND common w/ Arduino</text>
+            <line x1="585" y1="258" x2="585" y2="235" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#ar)"/>
+
+            <!-- Ground rail -->
+            <line x1="360" y1="205" x2="360" y2="265" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="90" y1="255" x2="585" y2="265" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="360" y="283" text-anchor="middle" fill="#64748b" font-size="8" font-family="monospace">&#9178; Common Ground (all components)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 6: TESTING & ITERATIONS                        -->
+    <!-- ====================================================== -->
+    <section class="section" id="section-testing-iterations">
+      <div class="section-header">
+        <div class="section-title-area">
+          <h1 class="section-title">Testing &amp; Iterations</h1>
+          <p class="section-subtitle">Engineering process, real test data, and debugging lessons</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Error Progression by Iteration</h3>
+          <span class="card-badge">Real Test Data</span>
+        </div>
+        <div class="chart-wrap chart-md">
+          <canvas id="iterationChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Engineering Process Timeline</h3></div>
+        <div class="timeline">
+
+          <div class="timeline-item">
+            <div class="timeline-marker tm-blue">1</div>
+            <div class="timeline-content">
+              <button class="timeline-title" onclick="this.closest('.timeline-item').classList.toggle('expanded')">
+                Pump-Only Concept
+                <span class="expand-icon">&#9654;</span>
+              </button>
+              <div class="timeline-body">
+                <p>Initial design used a peristaltic pump manually controlled to add titrant. No automated sensing &mdash; the user monitored pH with a handheld meter and stopped the pump manually. Established proof-of-concept for pump delivery mechanism and tubing system.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-marker tm-blue">2</div>
+            <div class="timeline-content">
+              <button class="timeline-title" onclick="this.closest('.timeline-item').classList.toggle('expanded')">
+                pH Sensor Integration
+                <span class="expand-icon">&#9654;</span>
+              </button>
+              <div class="timeline-body">
+                <p>Added an analog pH sensor on A0. The sensor provides a voltage proportional to pH, which Arduino reads and displays. Early calibration used a simple two-point slope/offset. This iteration enabled real-time pH monitoring, replacing the handheld meter.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-marker tm-amber">3</div>
+            <div class="timeline-content">
+              <button class="timeline-title" onclick="this.closest('.timeline-item').classList.toggle('expanded')">
+                Arduino Automation &mdash; Iteration 3: 42 mL &middot; 16% error
+                <span class="expand-icon">&#9654;</span>
+              </button>
+              <div class="timeline-body">
+                <p>First fully automated titration. Arduino controlled the pump based on pH readings, stopping when pH crossed the target threshold. Result: 42 mL delivered vs. 50 mL theoretical (16% undershoot error). Root cause: <code>delay()</code> blocked sensor reading while the pump continued delivering.</p>
+                <div class="iter-stats">
+                  <span class="iter-chip">Volume: 42 mL</span>
+                  <span class="iter-chip chip-red">Error: 16%</span>
+                  <span class="iter-chip">Result: Undershoot</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-marker tm-amber">4</div>
+            <div class="timeline-content">
+              <button class="timeline-title" onclick="this.closest('.timeline-item').classList.toggle('expanded')">
+                Equivalence Range &amp; Stability Delay &mdash; Iteration 4: 55 mL &middot; 10% error
+                <span class="expand-icon">&#9654;</span>
+              </button>
+              <div class="timeline-body">
+                <p>Added a target pH range (&plusmn;0.1) and a stability delay &mdash; pump only stops if pH stays within range for multiple consecutive readings. Reduced false stops but introduced overshoot: pump added extra volume during the wait window. Result: 55 mL (10% overshoot).</p>
+                <div class="iter-stats">
+                  <span class="iter-chip">Volume: 55 mL</span>
+                  <span class="iter-chip chip-amber">Error: 10%</span>
+                  <span class="iter-chip">Result: Overshoot</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-marker tm-amber">5</div>
+            <div class="timeline-content">
+              <button class="timeline-title" onclick="this.closest('.timeline-item').classList.toggle('expanded')">
+                Reverse Pumping to Reduce Overshoot &mdash; Iteration 5: 53 mL &middot; 6% error
+                <span class="expand-icon">&#9654;</span>
+              </button>
+              <div class="timeline-body">
+                <p>Added a brief reverse pump activation after equivalence, withdrawing the small excess titrant. This dropped error from 10% to 6%. The reverse pulse was 0.5 s at full speed &mdash; brief but effective. Remaining error was traced to tubing residue from previous runs.</p>
+                <div class="iter-stats">
+                  <span class="iter-chip">Volume: 53 mL</span>
+                  <span class="iter-chip chip-amber">Error: 6%</span>
+                  <span class="iter-chip">Result: Near-target</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-marker tm-blue">6</div>
+            <div class="timeline-content">
+              <button class="timeline-title" onclick="this.closest('.timeline-item').classList.toggle('expanded')">
+                Separate Handheld &amp; Base Modules
+                <span class="expand-icon">&#9654;</span>
+              </button>
+              <div class="timeline-body">
+                <p>Mechanical redesign separated the control electronics (Arduino + motor driver + encoder) into a handheld unit and the pump/tubing assembly into a base unit. Improved ergonomics, reduced vibration noise on the pH sensor, and made the device more practical for bench use.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item success">
+            <div class="timeline-marker tm-green">7</div>
+            <div class="timeline-content">
+              <button class="timeline-title" onclick="this.closest('.timeline-item').classList.toggle('expanded')">
+                Tubing Flush Mode &mdash; Iteration 7: 50 mL &middot; 0% error &#10003;
+                <span class="expand-icon">&#9654;</span>
+              </button>
+              <div class="timeline-body">
+                <p>Final iteration added a tubing-flush mode that clears residual titrant before each run, eliminating cross-contamination. Combined with refined reverse-pump timing and <code>millis()</code>-based non-blocking code, this iteration achieved 50 mL with 0% error &mdash; matching the theoretical equivalence point exactly.</p>
+                <div class="iter-stats">
+                  <span class="iter-chip">Volume: 50 mL</span>
+                  <span class="iter-chip chip-green">Error: 0%</span>
+                  <span class="iter-chip chip-green">Result: Perfect &#10003;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Debugging lessons -->
+      <div class="card">
+        <div class="card-header"><h3>Known Debugging Lessons</h3></div>
+        <div class="debug-grid">
+          <div class="debug-card">
+            <div class="debug-num">01</div>
+            <div class="debug-title">External Power for Pump</div>
+            <p class="debug-body">The peristaltic pump draws too much current for the Arduino 5V pin. Always use a 9&ndash;12V external source through the L298N. Connecting the pump directly causes brownouts and resets.</p>
+          </div>
+          <div class="debug-card">
+            <div class="debug-num">02</div>
+            <div class="debug-title">Shared Ground</div>
+            <p class="debug-body">The 12V supply ground must connect to the Arduino GND. Without a shared ground, the motor driver receives no valid logic signals and the pump will not respond to commands.</p>
+          </div>
+          <div class="debug-card">
+            <div class="debug-num">03</div>
+            <div class="debug-title">Motor Driver Pin Mapping</div>
+            <p class="debug-body">Verify IN1 and IN2 assignments before running. Swapped pins cause the pump to run in reverse when forward is commanded. Test at low speed before a full titration run.</p>
+          </div>
+          <div class="debug-card">
+            <div class="debug-num">04</div>
+            <div class="debug-title">Avoid Pin Conflicts</div>
+            <p class="debug-body">The rotary encoder on interrupt pins 2 and 3 may conflict with certain library uses. Map all pins explicitly before compiling and use the Arduino reference to check for accidental overlap.</p>
+          </div>
+          <div class="debug-card">
+            <div class="debug-num">05</div>
+            <div class="debug-title">Replace delay() with millis()</div>
+            <p class="debug-body">Using <code>delay()</code> blocks sensor reading during the wait period, causing overshoot. Replace all timing logic with <code>millis()</code>-based non-blocking code so pH can be read continuously.</p>
+          </div>
+          <div class="debug-card">
+            <div class="debug-num">06</div>
+            <div class="debug-title">Stable pH Before Pump Trigger</div>
+            <p class="debug-body">Only trigger stop/reverse once pH has been stable within target range for 3&ndash;5 consecutive readings (200 ms apart). Single-point triggers are noisy and cause premature stops.</p>
+          </div>
+          <div class="debug-card">
+            <div class="debug-num">07</div>
+            <div class="debug-title">Recalibrate on Drift</div>
+            <p class="debug-body">If results drift across multiple runs, recalibrate the pH sensor with fresh buffer solutions. Electrode drift is the most common cause of accuracy loss over time and across sessions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- SECTION 7: PROJECT OVERVIEW                            -->
+    <!-- ====================================================== -->
+    <section class="section" id="section-project-overview">
+      <div class="section-header">
+        <div class="section-title-area">
+          <h1 class="section-title">Project Overview</h1>
+          <p class="section-subtitle">TSA Nationals Engineering Design &middot; 2024</p>
+        </div>
+      </div>
+
+      <div class="hero-callout">
+        <div class="hero-title">Engineering the Tools of Scientific Discovery</div>
+        <div class="hero-sub">SAPT makes precision acid-base titration accessible to every lab &mdash; at a fraction of the cost of commercial instruments.</div>
+      </div>
+
+      <div class="callout callout-teal">
+        <span class="callout-icon">&#128176;</span>
+        <div>
+          <strong>Prototype Cost: $142.03 before tax</strong>
+          <p class="text-secondary mt-sm">Several purchased component packs contained extra materials, so estimated commercial manufacturing costs could be lower at scale.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid cards-2">
+        <div class="card overview-problem-card">
+          <div class="overview-icon">&#128300;</div>
+          <h3>The Problem</h3>
+          <p>Manual titration is time-consuming, operator-dependent, and subject to significant human error &mdash; even experienced chemists achieve only &plusmn;0.5&ndash;2 mL variability. Commercial automatic titrators solve this problem but cost $2,000&ndash;$15,000+, placing them out of reach for most school labs, community colleges, and independent researchers.</p>
+        </div>
+        <div class="card overview-problem-card">
+          <div class="overview-icon">&#9879;</div>
+          <h3>The Solution</h3>
+          <p>SAPT (Semi-Automatic Precision Titrator) uses a pH sensor, peristaltic pump, L298N motor driver, rotary encoder, ESP32 (for Bluetooth connectivity), and Arduino-compatible controller to automate the titration process. The device monitors pH in real time, controls the pump, applies reverse-pump overshoot correction, and stops automatically at the equivalence point &mdash; at a total prototype cost of <strong>$142.03 before tax</strong>.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid cards-3">
+        <div class="card stat-card">
+          <div class="stat-value">$142.03</div>
+          <div class="stat-label">Prototype Cost</div>
+          <div class="stat-sub">Before tax &middot; 11 components</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value green-text">0%</div>
+          <div class="stat-label">Final Error Rate</div>
+          <div class="stat-sub">Iteration 7 result</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value">7</div>
+          <div class="stat-label">Design Iterations</div>
+          <div class="stat-sub">Engineering process</div>
+        </div>
+      </div>
+
+      <!-- Cost Breakdown -->
+      <div class="cost-breakdown-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Component Cost Breakdown</h3>
+            <span class="card-badge">11 Items</span>
+          </div>
+          <div class="cost-table-wrap">
+            <table class="data-table" id="costTable">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th class="hide-xs">Category</th>
+                  <th style="text-align:center">Qty</th>
+                  <th style="text-align:right">Cost</th>
+                </tr>
+              </thead>
+              <tbody id="costTableTbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Cost by Category</h3>
+            <span class="card-badge">$142.03 total</span>
+          </div>
+          <div class="chart-wrap chart-md">
+            <canvas id="costChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Comparison: Titration Methods</h3></div>
+        <div class="table-wrap">
+          <table class="data-table comparison-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Manual Titration</th>
+                <th class="highlight-col">SAPT</th>
+                <th>Commercial Auto Titrator</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cost</strong></td>
+                <td>~$50&ndash;200</td>
+                <td class="highlight-col"><strong>$142.03</strong></td>
+                <td>$2,000&ndash;$15,000+</td>
+              </tr>
+              <tr>
+                <td><strong>Automation</strong></td>
+                <td>None</td>
+                <td class="highlight-col"><strong>Semi-automatic</strong></td>
+                <td>Fully automatic</td>
+              </tr>
+              <tr>
+                <td><strong>Accuracy Potential</strong></td>
+                <td>&plusmn;0.5&ndash;2 mL (human)</td>
+                <td class="highlight-col"><strong>&plusmn;0.2&ndash;0.5 mL</strong></td>
+                <td>&plusmn;0.01&ndash;0.1 mL</td>
+              </tr>
+              <tr>
+                <td><strong>Accessibility</strong></td>
+                <td>High</td>
+                <td class="highlight-col"><strong>High</strong></td>
+                <td>Low</td>
+              </tr>
+              <tr>
+                <td><strong>Customizability</strong></td>
+                <td>Low</td>
+                <td class="highlight-col"><strong>High (open source)</strong></td>
+                <td>Low</td>
+              </tr>
+              <tr>
+                <td><strong>Learning Value</strong></td>
+                <td>High</td>
+                <td class="highlight-col"><strong>Very High</strong></td>
+                <td>Low</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>How SAPT Supports Scientific Discovery</h3></div>
+        <div class="discovery-body">
+          <p>Precision measurement tools are the foundation of experimental science. When those tools are inaccessible due to cost, entire communities &mdash; high school students, community college labs, developing-world research groups &mdash; are excluded from quantitative analytical chemistry. SAPT directly addresses this gap by delivering semi-automated titration capability for under $150.</p>
+          <p class="mt-md">The SAPT architecture is deliberately open and extensible. Because it runs on an Arduino platform with standard analog and digital interfaces, educators can modify the firmware, students can study the code, and researchers can adapt the hardware for non-standard titration protocols. The device is not a black box &mdash; it is a learning platform.</p>
+          <p class="mt-md">Reverse-pump correction &mdash; the innovation that brought our error rate from 6% to 0% &mdash; mimics the fine-control logic used in clinical-grade instruments. This technique, implemented in fewer than 20 lines of Arduino code, demonstrates that sophisticated analytical behavior does not require expensive proprietary hardware.</p>
+          <p class="mt-md">As a TSA Engineering Design project, SAPT represents the principle that engineering creativity and scientific rigor are not the exclusive domain of well-funded institutions. With $142.03 and a commitment to iterative testing, a student team produced a device that outperforms manual titration and approaches the accuracy of instruments costing 100&times; as much.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SAPT Connection Modal -->
+  <div id="saptModal" class="sapt-modal-overlay" role="dialog" aria-modal="true" aria-label="SAPT Connection" style="display:none">
+    <div class="sapt-modal-card" id="saptModalCard" tabindex="-1">
+      <button class="sapt-modal-close" id="saptModalClose" aria-label="Close">&times;</button>
+
+      <!-- Phase 1: Checking (navigator.onLine check in progress) -->
+      <div class="sapt-modal-phase" id="modalChecking">
+        <div class="scan-rings-wrap" aria-hidden="true">
+          <div class="scan-ring sr1"></div>
+          <div class="scan-ring sr2"></div>
+          <div class="scan-ring sr3"></div>
+          <div class="scan-icon-center">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="sapt-modal-title">Checking Connection&hellip;</h2>
+        <p class="sapt-modal-sub">Verifying network availability for SAPT interface</p>
+        <div class="sapt-dot-loader" aria-label="Checking">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Phase 2: Error (navigator.onLine === false) -->
+      <div class="sapt-modal-phase" id="modalError" style="display:none">
+        <div class="sapt-error-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+          </svg>
+        </div>
+        <h2 class="sapt-modal-title">No Network Detected</h2>
+        <p class="sapt-modal-sub">Connect this device to a network, then try again.</p>
+        <button class="btn btn-ghost sapt-modal-btn" id="btnCloseError">OK</button>
+      </div>
+
+      <!-- Phase 3: Connected (navigator.onLine === true) -->
+      <div class="sapt-modal-phase" id="modalConnected" style="display:none">
+        <div class="sapt-connected-check" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2 class="sapt-modal-title">SAPT Connected</h2>
+        <p class="sapt-modal-sub">Instrument network detected and SAPT interface ready.</p>
+        <div class="sapt-conn-details">
+          <div class="sapt-conn-row">
+            <span class="sapt-conn-label">Device</span>
+            <span class="sapt-conn-val">SAPT-01</span>
+          </div>
+          <div class="sapt-conn-row">
+            <span class="sapt-conn-label">Network Status</span>
+            <span class="sapt-conn-val"><span class="dot-green-sm"></span> Active</span>
+          </div>
+          <div class="sapt-conn-row">
+            <span class="sapt-conn-label">Instrument State</span>
+            <span class="sapt-conn-val">Ready</span>
+          </div>
+        </div>
+        <button class="btn btn-primary sapt-modal-btn" id="btnContinueDash">Continue to Dashboard</button>
+      </div>
+
+      <!-- Phase 4: Status (compact — shown when already connected) -->
+      <div class="sapt-modal-phase" id="modalStatus" style="display:none">
+        <div class="sapt-status-header">
+          <span class="dot-green-sm"></span>
+          <h2 class="sapt-modal-title" style="font-size:1.05rem;margin:0">SAPT Status</h2>
+        </div>
+        <div class="sapt-conn-details">
+          <div class="sapt-conn-row">
+            <span class="sapt-conn-label">Device</span>
+            <span class="sapt-conn-val">SAPT-01</span>
+          </div>
+          <div class="sapt-conn-row">
+            <span class="sapt-conn-label">Network Status</span>
+            <span class="sapt-conn-val" style="color:#10b981">Active</span>
+          </div>
+          <div class="sapt-conn-row">
+            <span class="sapt-conn-label">Instrument State</span>
+            <span class="sapt-conn-val">Ready</span>
+          </div>
+          <div class="sapt-conn-row">
+            <span class="sapt-conn-label">Build</span>
+            <span class="sapt-conn-val">Demo</span>
+          </div>
+        </div>
+        <button class="sapt-modal-cancel" id="btnDisconnect" style="color:var(--accent-red)">Disconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Chart.js (local bundle) -->
+  <script src="chart.umd.min.js"></script>
+  <!-- SAPT application script -->
+  <script src="script.js"></script>
+
+  <!-- PWA: Service Worker registration + network status badge -->
+  <script>
+    (function () {
+      // ── Service Worker ────────────────────────────────────────────────────
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .catch(function (err) {
+              console.warn('SAPT SW registration failed:', err);
+            });
+        });
+      }
+
+      // ── Network status badge ──────────────────────────────────────────────
+      var dot   = document.getElementById('networkDot');
+      var label = document.getElementById('networkLabel');
+
+      function updateNetworkBadge() {
+        if (!dot || !label) return;
+        if (navigator.onLine) {
+          dot.className   = 'network-dot online';
+          label.textContent = 'Application Ready';
+        } else {
+          dot.className   = 'network-dot offline';
+          label.textContent = 'Offline Mode — SAPT Analytics Available';
+        }
+      }
+
+      updateNetworkBadge();
+      window.addEventListener('online',  updateNetworkBadge);
+      window.addEventListener('offline', updateNetworkBadge);
+    })();
+  </script>
+</body>
+</html>
